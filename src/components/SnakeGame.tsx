@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Gamepad2, Trophy, RotateCcw } from 'lucide-react';
+import { Gamepad2, Trophy, RotateCcw, ChevronDown } from 'lucide-react';
 import { Point, Direction } from '../types';
 import { soundEffects } from '../services/soundEffectService';
 
@@ -257,15 +257,27 @@ export function SnakeGame() {
               exit={{ opacity: 0 }}
               className="absolute inset-0 z-10 bg-black/80 flex flex-col items-center justify-center p-8 text-center backdrop-blur-sm"
             >
-              <Gamepad2 size={48} className="text-neon-cyan mb-4 animate-pulse" />
-              <h2 className="text-2xl font-bold text-white mb-2 neon-glow-cyan">NEON SNAKE</h2>
-              <p className="text-zinc-400 text-sm mb-6 uppercase tracking-widest font-mono">Use arrows or WASD to navigate</p>
-              <button 
+              <Gamepad2 size={48} className="text-neon-emerald mb-4 animate-pulse" />
+              <h2 className="text-2xl font-bold text-white mb-2 text-neon-emerald">NEON SNAKE</h2>
+              
+              <div className="flex flex-col gap-4 mb-8">
+                <p className="text-zinc-400 text-[10px] uppercase tracking-widest font-mono">Manual Of Operations</p>
+                <div className="grid grid-cols-2 gap-x-8 gap-y-2 text-[10px] font-mono text-zinc-500 uppercase">
+                  <div className="flex justify-between gap-4 border-b border-zinc-800 pb-1"><span>Move</span> <span className="text-zinc-300">WASD / ARROWs</span></div>
+                  <div className="flex justify-between gap-4 border-b border-zinc-800 pb-1"><span>Pause</span> <span className="text-zinc-300">SPACE</span></div>
+                  <div className="flex justify-between gap-4 border-b border-zinc-800 pb-1"><span>Boost</span> <span className="text-zinc-300">AUTO-SYS</span></div>
+                  <div className="flex justify-between gap-4 border-b border-zinc-800 pb-1"><span>Start</span> <span className="text-zinc-300">CLICK/SPACE</span></div>
+                </div>
+              </div>
+
+              <motion.button 
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
                 onClick={resetGame}
-                className="px-8 py-3 bg-white text-black font-bold uppercase tracking-widest rounded-full hover:bg-neon-cyan transition-all transform hover:scale-105 active:scale-95 shadow-[0_0_20px_rgba(255,255,255,0.3)]"
+                className="px-10 py-3 bg-neon-emerald text-zinc-950 font-bold uppercase tracking-[0.2em] rounded-full hover:bg-emerald-400 transition-all shadow-[0_0_20px_rgba(16,185,129,0.3)]"
               >
-                Press Start
-              </button>
+                Engage Matrix
+              </motion.button>
             </motion.div>
           )}
 
@@ -276,7 +288,7 @@ export function SnakeGame() {
               exit={{ opacity: 0 }}
               className="absolute inset-0 z-10 bg-black/60 flex flex-col items-center justify-center backdrop-blur-[2px]"
             >
-              <h2 className="text-4xl font-black text-white italic tracking-tighter neon-glow-cyan">PAUSED</h2>
+              <h2 className="text-4xl font-black text-white italic tracking-tighter text-neon-emerald">PAUSED</h2>
               <p className="text-zinc-400 mt-2 font-mono text-xs uppercase">Press SPACE to continue</p>
             </motion.div>
           )}
@@ -295,7 +307,7 @@ export function SnakeGame() {
               <motion.div
                 initial={{ opacity: 0, scale: 2 }}
                 animate={{ 
-                  opacity: 1, 
+                  opacity: [0, 1, 0.8, 1], 
                   scale: 1,
                   transition: { type: 'spring', damping: 12 }
                 }}
@@ -306,24 +318,58 @@ export function SnakeGame() {
                 </h2>
               </motion.div>
 
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0, transition: { delay: 0.5 } }}
-                className="flex flex-col items-center"
-              >
-                <p className="text-zinc-500 mb-2 font-mono text-xs uppercase tracking-[0.3em]">Neural Yield</p>
-                <p className="text-5xl font-mono text-white mb-10 text-neon-emerald">{score.toString().padStart(5, '0')}</p>
+              <div className="flex flex-col items-center">
+                <motion.div 
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.5 }}
+                  className="space-y-1 mb-8"
+                >
+                  <p className="text-rose-500/50 font-mono text-[8px] uppercase tracking-widest">Memory dump complete...</p>
+                  <p className="text-rose-500/50 font-mono text-[8px] uppercase tracking-widest">Reality buffer purged...</p>
+                  <p className="text-neon-emerald font-mono text-[8px] uppercase tracking-widest">Score integrity verified...</p>
+                </motion.div>
+
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0, transition: { delay: 1 } }}
+                  className="flex flex-col items-center"
+                >
+                  <p className="text-zinc-500 mb-1 font-mono text-xs uppercase tracking-[0.3em]">Final Harvest</p>
+                  <p className="text-5xl font-mono text-white mb-8 text-neon-emerald drop-shadow-[0_0_10px_rgba(16,185,129,0.5)]">
+                    {score.toString().padStart(5, '0')}
+                  </p>
+                </motion.div>
                 
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ 
+                    opacity: [0.2, 0.6, 0.2],
+                    y: [0, 5, 0]
+                  }}
+                  transition={{
+                    duration: 2,
+                    repeat: Infinity,
+                    delay: 2
+                  }}
+                  className="mb-4 flex flex-col items-center gap-1 text-neon-cyan/40"
+                >
+                  <span className="text-[8px] font-mono uppercase tracking-widest">Ready to Restore</span>
+                  <ChevronDown size={14} />
+                </motion.div>
+
                 <motion.button 
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1, transition: { delay: 1.5 } }}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={resetGame}
                   className="flex items-center gap-3 px-8 py-4 border-2 border-neon-cyan text-neon-cyan font-bold uppercase tracking-widest rounded-full hover:bg-neon-cyan hover:text-black transition-all shadow-[0_0_20px_rgba(34,211,238,0.2)]"
                 >
                   <RotateCcw size={20} />
-                  Cold Reboot
+                  Restore Neural Link
                 </motion.button>
-              </motion.div>
+              </div>
             </motion.div>
           )}
         </AnimatePresence>
