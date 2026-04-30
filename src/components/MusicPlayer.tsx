@@ -31,6 +31,7 @@ export function MusicPlayer() {
   const [currentTrackIndex, setCurrentTrackIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [volume, setVolume] = useState(0.7);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const currentTrack = TRACKS[currentTrackIndex];
@@ -44,6 +45,12 @@ export function MusicPlayer() {
       }
     }
   }, [isPlaying, currentTrackIndex]);
+
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.volume = volume;
+    }
+  }, [volume]);
 
   const handleTimeUpdate = () => {
     if (audioRef.current) {
@@ -80,6 +87,10 @@ export function MusicPlayer() {
       audioRef.current.currentTime = newTime;
       setProgress(newProgress);
     }
+  };
+
+  const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setVolume(parseFloat(e.target.value));
   };
 
   return (
@@ -120,10 +131,22 @@ export function MusicPlayer() {
             </button>
           </div>
           
-          <div className="hidden sm:flex items-center gap-3 opacity-40 hover:opacity-100 transition-opacity">
-            <Volume2 size={16} className="text-zinc-400" />
-            <div className="w-20 h-1 bg-zinc-800 rounded-full">
-              <div className="h-full bg-zinc-400 w-2/3 rounded-full"></div>
+          <div className="hidden sm:flex items-center gap-3 opacity-60 hover:opacity-100 transition-opacity">
+            <Volume2 size={16} className="text-neon-emerald" />
+            <div className="w-24 relative group h-4 flex items-center">
+              <input
+                type="range"
+                min="0"
+                max="1"
+                step="0.01"
+                value={volume}
+                onChange={handleVolumeChange}
+                className="w-full h-1 bg-zinc-800 rounded-full appearance-none cursor-pointer accent-neon-emerald"
+              />
+              <div 
+                className="absolute top-1.5 left-0 h-1 bg-neon-emerald/50 rounded-full pointer-events-none"
+                style={{ width: `${volume * 100}%` }}
+              ></div>
             </div>
           </div>
         </div>

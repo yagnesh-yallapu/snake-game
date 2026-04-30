@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Gamepad2, Trophy, RotateCcw } from 'lucide-react';
 import { Point, Direction } from '../types';
+import { soundEffects } from '../services/soundEffectService';
 
 const GRID_SIZE = 20;
 const INITIAL_SNAKE: Point[] = [
@@ -90,6 +91,7 @@ export function SnakeGame() {
       if (newHead.x === food.x && newHead.y === food.y) {
         setScore(s => s + 10);
         setFood(generateFood(newSnake));
+        soundEffects.playEatSound();
       } else {
         newSnake.pop();
       }
@@ -101,6 +103,7 @@ export function SnakeGame() {
   const handleGameOver = () => {
     setIsGameOver(true);
     setGameStarted(false);
+    soundEffects.playGameOverSound();
   };
 
   useEffect(() => {
@@ -134,7 +137,13 @@ export function SnakeGame() {
           if (directionRef.current !== 'LEFT') setDirection('RIGHT');
           break;
         case ' ': // Space to pause
-          if (gameStarted) setIsPaused(p => !p);
+          if (gameStarted) {
+            setIsPaused(p => {
+              const newState = !p;
+              soundEffects.playPauseSound(newState);
+              return newState;
+            });
+          }
           else if (!isGameOver) setGameStarted(true);
           else resetGame();
           break;
@@ -179,7 +188,7 @@ export function SnakeGame() {
       </div>
 
       <div 
-        className="relative bg-zinc-950/80 border border-zinc-800 rounded-lg shadow-2xl overflow-hidden"
+        className={`relative bg-zinc-950/80 border border-zinc-800 rounded-lg shadow-2xl overflow-hidden ${isGameOver ? 'screen-shake' : ''}`}
         style={{ 
           width: 'min(80vw, 420px)', 
           height: 'min(80vw, 420px)',
@@ -201,7 +210,7 @@ export function SnakeGame() {
               animate={{ 
                 backgroundColor: isHead ? '#10b981' : '#064e3b',
                 boxShadow: isHead ? '0 0 15px rgba(16, 185, 129, 0.8)' : 'none',
-                opacity: tailFade,
+                opacity: isGameOver ? 0.2 : tailFade,
                 scale: isHead ? 1.05 : [0.95, 1, 0.95]
               }}
               transition={isHead ? { duration: 0.1 } : {
@@ -274,22 +283,47 @@ export function SnakeGame() {
 
           {isGameOver && (
             <motion.div 
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
+              initial={{ opacity: 0, backgroundColor: 'rgba(255, 0, 0, 0.2)' }}
+              animate={{ 
+                opacity: 1, 
+                backgroundColor: 'rgba(0, 0, 0, 0.95)',
+                transition: { duration: 0.1, delay: 0.2 }
+              }}
               exit={{ opacity: 0 }}
-              className="absolute inset-0 z-10 bg-black/90 flex flex-col items-center justify-center p-8 text-center"
+              className="absolute inset-0 z-10 flex flex-col items-center justify-center p-8 text-center"
             >
-              <h2 className="text-3xl font-black text-neon-pink mb-4 italic neon-glow-pink">SYSTEM CRASH</h2>
-              <p className="text-zinc-400 mb-2 font-mono text-sm uppercase">Total Harvest</p>
-              <p className="text-5xl font-mono text-white mb-8">{score}</p>
-              
-              <button 
-                onClick={resetGame}
-                className="flex items-center gap-2 px-8 py-3 border-2 border-neon-cyan text-neon-cyan font-bold uppercase tracking-widest rounded-full hover:bg-neon-cyan hover:text-black transition-all shadow-[0_0_15px_rgba(0,255,255,0.3)]"
+              <motion.div
+                initial={{ opacity: 0, scale: 2 }}
+                animate={{ 
+                  opacity: 1, 
+                  scale: 1,
+                  transition: { type: 'spring', damping: 12 }
+                }}
+                className="glitch-flicker"
               >
-                <RotateCcw size={20} />
-                Reboot System
-              </button>
+                <h2 className="text-4xl font-black text-neon-pink mb-4 italic neon-glow-pink select-none uppercase tracking-tighter">
+                  SYSTEM CRASH
+                </h2>
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0, transition: { delay: 0.5 } }}
+                className="flex flex-col items-center"
+              >
+                <p className="text-zinc-500 mb-2 font-mono text-xs uppercase tracking-[0.3em]">Neural Yield</p>
+                <p className="text-5xl font-mono text-white mb-10 text-neon-emerald">{score.toString().padStart(5, '0')}</p>
+                
+                <motion.button 
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={resetGame}
+                  className="flex items-center gap-3 px-8 py-4 border-2 border-neon-cyan text-neon-cyan font-bold uppercase tracking-widest rounded-full hover:bg-neon-cyan hover:text-black transition-all shadow-[0_0_20px_rgba(34,211,238,0.2)]"
+                >
+                  <RotateCcw size={20} />
+                  Cold Reboot
+                </motion.button>
+              </motion.div>
             </motion.div>
           )}
         </AnimatePresence>
